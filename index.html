@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RespondeYa — Tus preguntas de Mercado Libre respondidas en 1 minuto</title>
+<meta name="description" content="IA que responde las preguntas de tus compradores en Mercado Libre en 1 minuto, las 24 horas. Lista de espera con precio fundador.">
+<style>
+  :root {
+    --bg: #fffdf5; --card: #ffffff; --ink: #1d1d1f; --muted: #5b5b66;
+    --brand: #2d5bd7; --brand-ink: #ffffff; --accent: #ffe14d; --line: #e7e3d6;
+    --ok: #1f8a4c; --err: #c0392b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14151a; --card: #1d1f26; --ink: #f2f2f5; --muted: #a6a7b3;
+      --brand: #6f93ff; --brand-ink: #0d0f14; --accent: #ffe14d; --line: #2c2f38;
+      --ok: #4cc47f; --err: #ff7a6b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+  header { padding: 20px 0; display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-weight: 800; font-size: 20px; letter-spacing: -.02em; }
+  .logo span { background: var(--accent); color: #1d1d1f; padding: 0 6px; border-radius: 6px; }
+  .btn { display: inline-block; background: var(--brand); color: var(--brand-ink); border: 0;
+    padding: 14px 22px; border-radius: 12px; font-weight: 700; font-size: 17px;
+    text-decoration: none; cursor: pointer; }
+  .btn:hover { filter: brightness(1.08); }
+  .hero { padding: 40px 0 56px; display: grid; gap: 40px; grid-template-columns: 1.1fr 1fr; align-items: center; }
+  h1 { font-size: clamp(32px, 5vw, 50px); line-height: 1.08; letter-spacing: -.03em; margin: 0 0 16px; }
+  h2 { font-size: clamp(26px, 3.5vw, 34px); letter-spacing: -.02em; margin: 0 0 20px; }
+  .lead { font-size: 20px; color: var(--muted); margin: 0 0 28px; }
+  .small { font-size: 14px; color: var(--muted); }
+  .chat { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.06); }
+  .msg { border-radius: 14px; padding: 12px 14px; margin: 10px 0; max-width: 92%; }
+  .q { background: var(--line); }
+  .a { background: var(--brand); color: var(--brand-ink); margin-left: auto; }
+  .meta { font-size: 12px; opacity: .75; margin-top: 4px; }
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  .grid3 { display: grid; gap: 20px; grid-template-columns: repeat(3, 1fr); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .card h3 { margin: 0 0 8px; font-size: 19px; }
+  .card p { margin: 0; color: var(--muted); }
+  .num { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent); color: #1d1d1f; font-weight: 800; margin-bottom: 10px; }
+  .price { display: grid; gap: 20px; grid-template-columns: 1fr 1fr; max-width: 720px; }
+  .price .card.featured { border: 2px solid var(--brand); }
+  .amount { font-size: 40px; font-weight: 800; letter-spacing: -.02em; }
+  .amount small { font-size: 16px; font-weight: 500; color: var(--muted); }
+  ul.check { padding: 0; list-style: none; margin: 14px 0 0; }
+  ul.check li { padding-left: 26px; position: relative; margin: 6px 0; }
+  ul.check li::before { content: "✓"; position: absolute; left: 0; color: var(--ok); font-weight: 800; }
+  form { display: grid; gap: 14px; max-width: 520px; }
+  label { font-weight: 600; font-size: 15px; display: grid; gap: 6px; }
+  input, select { font: inherit; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); width: 100%; }
+  #status { min-height: 24px; font-weight: 600; }
+  #status.ok { color: var(--ok); } #status.err { color: var(--err); }
+  details { border-bottom: 1px solid var(--line); padding: 14px 0; }
+  summary { cursor: pointer; font-weight: 700; }
+  details p { color: var(--muted); margin: 8px 0 0; }
+  footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 760px) {
+    .hero, .grid3, .price { grid-template-columns: 1fr; }
+    .hero { padding-top: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Responde<span>Ya</span></div>
+    <a class="btn" href="#lista" style="padding:10px 16px;font-size:15px">Anotarme</a>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Tus preguntas de Mercado Libre, respondidas en 1 minuto. Incluso a las 3 de la mañana.</h1>
+      <p class="lead">Cada pregunta sin contestar es un comprador que se va con otro vendedor. RespondeYa lee tu publicación y le contesta por vos, al toque, con la info real de tu producto.</p>
+      <a class="btn" href="#lista">Quiero el precio fundador</a>
+      <p class="small">Estamos en desarrollo. Anotate y te avisamos cuando abra.</p>
+    </div>
+    <div class="chat" aria-label="Ejemplo de respuesta automática">
+      <div class="msg q">¿Hola, la funda le sirve al Samsung A35? ¿Tienen en negro?<div class="meta">Comprador · 02:47</div></div>
+      <div class="msg a">¡Hola! Sí, es compatible con el Samsung Galaxy A35 y la tenemos en negro, lista para enviar. Si la comprás hoy te llega con Mercado Envíos. ¡Gracias por preguntar!<div class="meta">RespondeYa · 02:48</div></div>
+      <div class="msg q">¿Hacen factura A?<div class="meta">Comprador · 02:51</div></div>
+      <div class="msg a" style="background:var(--accent);color:#1d1d1f">⚠️ No está en tu publicación. Te la dejamos para que la respondas vos.<div class="meta">Aviso para el vendedor</div></div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Cómo funciona</h2>
+    <div class="grid3">
+      <div class="card"><div class="num">1</div><h3>Conectás tu cuenta</h3><p>Con el acceso oficial de Mercado Libre, en 2 minutos. No nos das tu contraseña.</p></div>
+      <div class="card"><div class="num">2</div><h3>La IA lee tus publicaciones</h3><p>Título, descripción, variantes y stock. Le podés agregar tus reglas: horarios, envíos, garantía.</p></div>
+      <div class="card"><div class="num">3</div><h3>Responde al instante</h3><p>Si está segura, contesta en 1 minuto. Si la pregunta es dudosa, te la pasa a vos para que no se publique nada mal.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Por qué importa</h2>
+    <div class="grid3">
+      <div class="card"><h3>Responder rápido vende</h3><p>El comprador pregunta en varias publicaciones a la vez y le compra al primero que le contesta.</p></div>
+      <div class="card"><h3>Las preguntas no duermen</h3><p>De noche, los fines de semana y en tus vacaciones siguen llegando. Ahora también se responden.</p></div>
+      <div class="card"><h3>Sin respuestas peligrosas</h3><p>En Mercado Libre una respuesta no se puede editar. Por eso, ante la duda, la IA no contesta y te avisa.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Precio</h2>
+    <div class="price">
+      <div class="card featured">
+        <h3>Fundador</h3>
+        <div class="amount">USD 12 <small>/ mes, de por vida</small></div>
+        <p>Solo para los primeros 50 de la lista. Se paga en tu moneda.</p>
+        <ul class="check"><li>Preguntas ilimitadas</li><li>Todas tus publicaciones</li><li>Te ayudamos a configurarlo</li><li>Cancelás cuando quieras</li></ul>
+      </div>
+      <div class="card">
+        <h3>Normal</h3>
+        <div class="amount">USD 19 <small>/ mes</small></div>
+        <p>El precio cuando abramos al público.</p>
+        <ul class="check"><li>Preguntas ilimitadas</li><li>Todas tus publicaciones</li><li>Cancelás cuando quieras</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="lista">
+    <h2>Anotate en la lista de espera</h2>
+    <p class="lead" style="font-size:18px">Sin pagar nada ahora. Cuando abra, te escribimos para que lo pruebes con tu cuenta.</p>
+    <form id="form" novalidate>
+      <label>Tu email<input type="email" name="email" required placeholder="vos@ejemplo.com" autocomplete="email"></label>
+      <label>WhatsApp (opcional, para avisarte más rápido)<input type="tel" name="whatsapp" placeholder="+54 9 11 ..." autocomplete="tel"></label>
+      <label>¿Cuántas preguntas recibís por día, más o menos?
+        <select name="preguntas_por_dia" required>
+          <option value="">Elegí una opción</option>
+          <option>Menos de 5</option><option>Entre 5 y 20</option>
+          <option>Entre 20 y 50</option><option>Más de 50</option>
+        </select>
+      </label>
+      <label>¿De qué país vendés?
+        <select name="pais" required>
+          <option value="">Elegí una opción</option>
+          <option>Argentina</option><option>México</option><option>Colombia</option>
+          <option>Chile</option><option>Uruguay</option><option>Perú</option><option>Otro</option>
+        </select>
+      </label>
+      <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+      <button class="btn" type="submit">Anotarme con precio fundador</button>
+      <div id="status" role="status"></div>
+    </form>
+  </section>
+
+  <section>
+    <h2>Preguntas frecuentes</h2>
+    <details><summary>¿Es de Mercado Libre?</summary><p>No. Es una herramienta independiente que se conecta con el acceso oficial que Mercado Libre da a las aplicaciones.</p></details>
+    <details><summary>¿Y si la IA contesta algo mal?</summary><p>Solo responde con lo que está en tu publicación y en tus reglas. Si no está segura, no contesta y te avisa para que respondas vos.</p></details>
+    <details><summary>¿Necesito saber de tecnología?</summary><p>No. Conectás la cuenta con un clic y listo. Si te trabás, te ayudamos a configurarlo.</p></details>
+    <details><summary>¿Cuándo abre?</summary><p>Estamos construyéndolo. Los de la lista son los primeros en probarlo.</p></details>
+  </section>
+
+  <footer>RespondeYa · Herramienta independiente, no afiliada a Mercado Libre.</footer>
+</div>
+
+<script>
+  // Pegá acá el endpoint de tu formulario de Formspree (ej: https://formspree.io/f/abcdwxyz).
+  const FORM_ENDPOINT = "https://formspree.io/f/xoewvogy";
+
+  const form = document.getElementById("form");
+  const status = document.getElementById("status");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    status.className = ""; status.textContent = "";
+    if (!form.checkValidity()) {
+      status.className = "err"; status.textContent = "Completá el email, las preguntas por día y el país.";
+      return;
+    }
+    if (!FORM_ENDPOINT) {
+      status.className = "err"; status.textContent = "Falta configurar el formulario (FORM_ENDPOINT).";
+      return;
+    }
+    const btn = form.querySelector("button"); btn.disabled = true; btn.textContent = "Enviando...";
+    try {
+      const res = await fetch(FORM_ENDPOINT, {
+        method: "POST", body: new FormData(form), headers: { Accept: "application/json" },
+      });
+      if (!res.ok) throw new Error(res.status);
+      form.reset();
+      status.className = "ok"; status.textContent = "¡Listo! Estás en la lista. Te escribimos cuando abra.";
+    } catch {
+      status.className = "err"; status.textContent = "No se pudo enviar. Probá de nuevo en un rato.";
+    } finally {
+      btn.disabled = false; btn.textContent = "Anotarme con precio fundador";
+    }
+  });
+</script>
+</body>
+</html>
